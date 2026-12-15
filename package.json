@@ -17,7 +17,7 @@
     "skaffold": "concurrently \"npm run init-client\" \"npm run dev-server\""
   },
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@kubernetes/client-node": "^1.4.0",
     "axios": "^1.21.0",
