@@ -97,6 +97,12 @@ const buildSvg = (
     ADD_TAGS: ['use'],
     RETURN_DOM_FRAGMENT: true,
   });
+
+  // DOMPurify 3.5 can fail closed and return null instead of a fragment
+  if (!fragment) {
+    return null;
+  }
+
   const svg = fragment.querySelector('svg');
 
   if (!svg) {
