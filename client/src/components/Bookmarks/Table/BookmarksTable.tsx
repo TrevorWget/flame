@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useState } from 'react';
-import { DragDropContext, Draggable, Droppable, DropResult } from 'react-beautiful-dnd';
 import { useDispatch, useSelector } from 'react-redux';
 import { bindActionCreators } from 'redux';
 
@@ -8,7 +7,11 @@ import { actionCreators } from '../../../store';
 import { State } from '../../../store/reducers';
 import { bookmarkTemplate } from '../../../utility';
 import { TableActions } from '../../Actions/TableActions';
-import { Message, Table } from '../../UI';
+import { Message } from '../../UI';
+import {
+  SortableTable,
+  SortEnd,
+} from '../../UI/Tables/SortableTable/SortableTable';
 
 // Redux
 // Typescript
@@ -18,7 +21,9 @@ interface Props {
 }
 
 export const BookmarksTable = ({ openFormForUpdating }: Props): JSX.Element => {
-  const categoryInEdit = useSelector((state: State) => state.bookmarks.categoryInEdit);
+  const categoryInEdit = useSelector(
+    (state: State) => state.bookmarks.categoryInEdit
+  );
   const config = useSelector((state: State) => state.config.config);
 
   const dispatch = useDispatch();
@@ -39,7 +44,7 @@ export const BookmarksTable = ({ openFormForUpdating }: Props): JSX.Element => {
   }, [categoryInEdit]);
 
   // Drag and drop handler
-  const dragEndHandler = (result: DropResult): void => {
+  const dragEndHandler = ({ sourceIndex, destinationIndex }: SortEnd): void => {
     if (config.useOrdering !== 'orderId') {
       createNotification({
         title: 'Error',
@@ -48,13 +53,13 @@ export const BookmarksTable = ({ openFormForUpdating }: Props): JSX.Element => {
       return;
     }
 
-    if (!result.destination) {
+    if (destinationIndex == null || sourceIndex < 0) {
       return;
     }
 
     const tmpBookmarks = [...localBookmarks];
-    const [movedBookmark] = tmpBookmarks.splice(result.source.index, 1);
-    tmpBookmarks.splice(result.destination.index, 0, movedBookmark);
+    const [movedBookmark] = tmpBookmarks.splice(sourceIndex, 1);
+    tmpBookmarks.splice(destinationIndex, 0, movedBookmark);
 
     setLocalBookmarks(tmpBookmarks);
 
@@ -107,72 +112,34 @@ export const BookmarksTable = ({ openFormForUpdating }: Props): JSX.Element => {
       )}
 
       {categoryInEdit && (
-        <DragDropContext onDragEnd={dragEndHandler}>
-          <Droppable droppableId="bookmarks">
-            {(provided) => (
-              <Table
-                headers={[
-                  'Name',
-                  'URL',
-                  'Icon',
-                  'Visibility',
-                  'Category',
-                  'Actions',
-                ]}
-                innerRef={provided.innerRef}
-              >
-                {localBookmarks.map((bookmark, index): JSX.Element => {
-                  return (
-                    <Draggable
-                      key={bookmark.id}
-                      draggableId={bookmark.id.toString()}
-                      index={index}
-                    >
-                      {(provided, snapshot) => {
-                        const style = {
-                          border: snapshot.isDragging
-                            ? '1px solid var(--color-accent)'
-                            : 'none',
-                          borderRadius: '4px',
-                          ...provided.draggableProps.style,
-                        };
+        <SortableTable
+          headers={['Name', 'URL', 'Icon', 'Visibility', 'Category', 'Actions']}
+          items={localBookmarks}
+          onDragEnd={dragEndHandler}
+          renderRow={(bookmark, { isDragging }) => (
+            <>
+              <td style={{ width: '200px' }}>{bookmark.name}</td>
+              <td style={{ width: '200px' }}>{bookmark.url}</td>
+              <td style={{ width: '200px' }}>{bookmark.icon}</td>
+              <td style={{ width: '200px' }}>
+                {bookmark.isPublic ? 'Visible' : 'Hidden'}
+              </td>
+              <td style={{ width: '200px' }}>{categoryInEdit.name}</td>
 
-                        return (
-                          <tr
-                            {...provided.draggableProps}
-                            {...provided.dragHandleProps}
-                            ref={provided.innerRef}
-                            style={style}
-                          >
-                            <td style={{ width: '200px' }}>{bookmark.name}</td>
-                            <td style={{ width: '200px' }}>{bookmark.url}</td>
-                            <td style={{ width: '200px' }}>{bookmark.icon}</td>
-                            <td style={{ width: '200px' }}>
-                              {bookmark.isPublic ? 'Visible' : 'Hidden'}
-                            </td>
-                            <td style={{ width: '200px' }}>
-                              {categoryInEdit.name}
-                            </td>
-
-                            {!snapshot.isDragging && (
-                              <TableActions
-                                entity={bookmark}
-                                deleteHandler={deleteBookmarkHandler}
-                                updateHandler={updateBookmarkHandler}
-                                changeVisibilty={changeBookmarkVisibiltyHandler}
-                                showPin={false}
-                              />
-                            )}
-                          </tr>
-                        );
-                      }}
-                    </Draggable>
-                  );
-                })}
-              </Table>
-            )}
-          </Droppable>
-        </DragDropContext>
+              {!isDragging ? (
+                <TableActions
+                  entity={bookmark}
+                  deleteHandler={deleteBookmarkHandler}
+                  updateHandler={updateBookmarkHandler}
+                  changeVisibilty={changeBookmarkVisibiltyHandler}
+                  showPin={false}
+                />
+              ) : (
+                <td />
+              )}
+            </>
+          )}
+        />
       )}
     </Fragment>
   );

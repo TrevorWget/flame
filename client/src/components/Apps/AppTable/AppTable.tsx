@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useState } from 'react';
-import { DragDropContext, Draggable, Droppable, DropResult } from 'react-beautiful-dnd';
 import { useDispatch, useSelector } from 'react-redux';
 import { bindActionCreators } from 'redux';
 
@@ -8,7 +7,11 @@ import { actionCreators } from '../../../store';
 import { State } from '../../../store/reducers';
 import { appTemplate } from '../../../utility';
 import { TableActions } from '../../Actions/TableActions';
-import { Message, Table } from '../../UI';
+import { Message } from '../../UI';
+import {
+  SortableTable,
+  SortEnd,
+} from '../../UI/Tables/SortableTable/SortableTable';
 
 // Redux
 // Typescript
@@ -18,16 +21,14 @@ interface Props {
 }
 
 export const AppsTable = ({ openFormForUpdating }: Props): JSX.Element => {
-  const categoryInEdit = useSelector((state: State) => state.apps.categoryInEdit);
+  const categoryInEdit = useSelector(
+    (state: State) => state.apps.categoryInEdit
+  );
   const config = useSelector((state: State) => state.config.config);
 
   const dispatch = useDispatch();
-  const {
-    deleteApp,
-    updateApp,
-    createNotification,
-    reorderApps,
-  } = bindActionCreators(actionCreators, dispatch);
+  const { deleteApp, updateApp, createNotification, reorderApps } =
+    bindActionCreators(actionCreators, dispatch);
 
   const [localApps, setLocalApps] = useState<App[]>([]);
 
@@ -39,7 +40,7 @@ export const AppsTable = ({ openFormForUpdating }: Props): JSX.Element => {
   }, [categoryInEdit]);
 
   // Drag and drop handler
-  const dragEndHandler = (result: DropResult): void => {
+  const dragEndHandler = ({ sourceIndex, destinationIndex }: SortEnd): void => {
     if (config.useOrdering !== 'orderId') {
       createNotification({
         title: 'Error',
@@ -48,13 +49,13 @@ export const AppsTable = ({ openFormForUpdating }: Props): JSX.Element => {
       return;
     }
 
-    if (!result.destination) {
+    if (destinationIndex == null || sourceIndex < 0) {
       return;
     }
 
     const tmpApps = [...localApps];
-    const [movedApp] = tmpApps.splice(result.source.index, 1);
-    tmpApps.splice(result.destination.index, 0, movedApp);
+    const [movedApp] = tmpApps.splice(sourceIndex, 1);
+    tmpApps.splice(destinationIndex, 0, movedApp);
 
     setLocalApps(tmpApps);
 
@@ -73,24 +74,18 @@ export const AppsTable = ({ openFormForUpdating }: Props): JSX.Element => {
   };
 
   const updateAppHandler = (id: number) => {
-    const app =
-      categoryInEdit?.apps.find((b) => b.id === id) || appTemplate;
+    const app = categoryInEdit?.apps.find((b) => b.id === id) || appTemplate;
 
     openFormForUpdating(app);
   };
 
   const changeAppVisibiltyHandler = (id: number) => {
-    const app =
-      categoryInEdit?.apps.find((b) => b.id === id) || appTemplate;
+    const app = categoryInEdit?.apps.find((b) => b.id === id) || appTemplate;
 
     const categoryId = categoryInEdit?.id || -1;
     const [prev, curr] = [categoryId, categoryId];
 
-    updateApp(
-      id,
-      { ...app, isPublic: !app.isPublic },
-      { prev, curr }
-    );
+    updateApp(id, { ...app, isPublic: !app.isPublic }, { prev, curr });
   };
 
   return (
@@ -107,72 +102,34 @@ export const AppsTable = ({ openFormForUpdating }: Props): JSX.Element => {
       )}
 
       {categoryInEdit && (
-        <DragDropContext onDragEnd={dragEndHandler}>
-          <Droppable droppableId="apps">
-            {(provided) => (
-              <Table
-                headers={[
-                  'Name',
-                  'URL',
-                  'Icon',
-                  'Visibility',
-                  'Category',
-                  'Actions',
-                ]}
-                innerRef={provided.innerRef}
-              >
-                {localApps.map((app, index): JSX.Element => {
-                  return (
-                    <Draggable
-                      key={app.id}
-                      draggableId={app.id.toString()}
-                      index={index}
-                    >
-                      {(provided, snapshot) => {
-                        const style = {
-                          border: snapshot.isDragging
-                            ? '1px solid var(--color-accent)'
-                            : 'none',
-                          borderRadius: '4px',
-                          ...provided.draggableProps.style,
-                        };
+        <SortableTable
+          headers={['Name', 'URL', 'Icon', 'Visibility', 'Category', 'Actions']}
+          items={localApps}
+          onDragEnd={dragEndHandler}
+          renderRow={(app, { isDragging }) => (
+            <>
+              <td style={{ width: '200px' }}>{app.name}</td>
+              <td style={{ width: '200px' }}>{app.url}</td>
+              <td style={{ width: '200px' }}>{app.icon}</td>
+              <td style={{ width: '200px' }}>
+                {app.isPublic ? 'Visible' : 'Hidden'}
+              </td>
+              <td style={{ width: '200px' }}>{categoryInEdit.name}</td>
 
-                        return (
-                          <tr
-                            {...provided.draggableProps}
-                            {...provided.dragHandleProps}
-                            ref={provided.innerRef}
-                            style={style}
-                          >
-                            <td style={{ width: '200px' }}>{app.name}</td>
-                            <td style={{ width: '200px' }}>{app.url}</td>
-                            <td style={{ width: '200px' }}>{app.icon}</td>
-                            <td style={{ width: '200px' }}>
-                              {app.isPublic ? 'Visible' : 'Hidden'}
-                            </td>
-                            <td style={{ width: '200px' }}>
-                              {categoryInEdit.name}
-                            </td>
-
-                            {!snapshot.isDragging && (
-                              <TableActions
-                                entity={app}
-                                deleteHandler={deleteAppHandler}
-                                updateHandler={updateAppHandler}
-                                changeVisibilty={changeAppVisibiltyHandler}
-                                showPin={false}
-                              />
-                            )}
-                          </tr>
-                        );
-                      }}
-                    </Draggable>
-                  );
-                })}
-              </Table>
-            )}
-          </Droppable>
-        </DragDropContext>
+              {!isDragging ? (
+                <TableActions
+                  entity={app}
+                  deleteHandler={deleteAppHandler}
+                  updateHandler={updateAppHandler}
+                  changeVisibilty={changeAppVisibiltyHandler}
+                  showPin={false}
+                />
+              ) : (
+                <td />
+              )}
+            </>
+          )}
+        />
       )}
     </Fragment>
   );
