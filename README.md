@@ -292,7 +292,7 @@ cd ..
 python3 -m unittest discover -s .dev -p "test_*.py"
 ```
 
-**CI:** `.github/workflows/ci.yml` runs the server and client checks, the bookmark importer tests and an `npm audit` gate (high and critical advisories in production dependencies) on every push. `.github/workflows/docker-publish.yml` builds the image on pull requests and checks that it becomes healthy and runs as uid 1000; pushes to `master` and `v*.*.*` tags also publish it to GHCR for amd64 and arm64. Renovate keeps dependencies and pinned action digests up to date.
+**CI:** `.github/workflows/ci.yml` runs the server and client checks, the bookmark importer tests and an `npm audit` gate (high and critical advisories in production dependencies) on pull requests and on pushes to `master`. The server has no compile or typecheck step. `.github/workflows/docker-publish.yml` builds the image on pull requests to `master` and checks that it becomes healthy and runs as uid 1000; pushes to `master` and `v*.*.*` tags also publish it to GHCR for amd64 and arm64. Renovate keeps dependencies and pinned action digests up to date.
 
 **Versioning:** the version comes from `VITE_APP_VERSION` in `client/.env` (shown in **Settings > App** and used by the image); keep `VERSION` in the root `.env` the same. Add changes to [CHANGELOG.md](CHANGELOG.md).
 

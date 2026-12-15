@@ -1,4 +1,4 @@
-import { urlParser } from '.';
+import { urlParser } from './urlParser';
 
 export const redirectUrl = (
   url: string,
