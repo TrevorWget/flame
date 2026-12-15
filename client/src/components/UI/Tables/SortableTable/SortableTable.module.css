@@ -1,0 +1,46 @@
+/* The whole row is the drag handle, same as the previous table drag */
+.row {
+  cursor: grab;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+.row[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+/*
+ * Browsers ignore CSS transforms on <tr>. The variable is set on the row and
+ * applied to each cell so the row still follows the pointer and the others
+ * still slide out of the way. Doubling the class beats the table cell's
+ * `transition: all`, which would otherwise lag behind the pointer.
+ */
+.table.table td {
+  transform: var(--row-transform, none);
+}
+
+.table.table tr[data-moving='true'] td {
+  transition: var(--row-transition, transform 0ms linear);
+}
+
+.row[data-dragging='true'] td {
+  background-color: var(--color-background);
+  border-top: 1px solid var(--color-accent);
+  border-bottom: 1px solid var(--color-accent);
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.row[data-dragging='true'] td:first-child {
+  border-left: 1px solid var(--color-accent);
+  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
+}
+
+.row[data-dragging='true'] td:last-child {
+  border-right: 1px solid var(--color-accent);
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+}

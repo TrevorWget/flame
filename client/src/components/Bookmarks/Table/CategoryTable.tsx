@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useState } from 'react';
-import { DragDropContext, Draggable, Droppable, DropResult } from 'react-beautiful-dnd';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { bindActionCreators } from 'redux';
@@ -8,7 +7,11 @@ import { Bookmark, Category } from '../../../interfaces';
 import { actionCreators } from '../../../store';
 import { State } from '../../../store/reducers';
 import { TableActions } from '../../Actions/TableActions';
-import { Message, Table } from '../../UI';
+import { Message } from '../../UI';
+import {
+  SortableTable,
+  SortEnd,
+} from '../../UI/Tables/SortableTable/SortableTable';
 
 // Redux
 // Typescript
@@ -38,7 +41,7 @@ export const CategoryTable = ({ openFormForUpdating }: Props): JSX.Element => {
   }, [categories]);
 
   // Drag and drop handler
-  const dragEndHandler = (result: DropResult): void => {
+  const dragEndHandler = ({ sourceIndex, destinationIndex }: SortEnd): void => {
     if (config.useOrdering !== 'orderId') {
       createNotification({
         title: 'Error',
@@ -47,13 +50,13 @@ export const CategoryTable = ({ openFormForUpdating }: Props): JSX.Element => {
       return;
     }
 
-    if (!result.destination) {
+    if (destinationIndex == null || sourceIndex < 0) {
       return;
     }
 
     const tmpCategories = [...localCategories];
-    const [movedCategory] = tmpCategories.splice(result.source.index, 1);
-    tmpCategories.splice(result.destination.index, 0, movedCategory);
+    const [movedCategory] = tmpCategories.splice(sourceIndex, 1);
+    tmpCategories.splice(destinationIndex, 0, movedCategory);
 
     setLocalCategories(tmpCategories);
     reorderCategories(tmpCategories);
@@ -98,60 +101,31 @@ export const CategoryTable = ({ openFormForUpdating }: Props): JSX.Element => {
         )}
       </Message>
 
-      <DragDropContext onDragEnd={dragEndHandler}>
-        <Droppable droppableId="categories">
-          {(provided) => (
-            <Table
-              headers={['Name', 'Visibility', 'Actions']}
-              innerRef={provided.innerRef}
-            >
-              {localCategories.map((category, index): JSX.Element => {
-                return (
-                  <Draggable
-                    key={category.id}
-                    draggableId={category.id.toString()}
-                    index={index}
-                  >
-                    {(provided, snapshot) => {
-                      const style = {
-                        border: snapshot.isDragging
-                          ? '1px solid var(--color-accent)'
-                          : 'none',
-                        borderRadius: '4px',
-                        ...provided.draggableProps.style,
-                      };
+      <SortableTable
+        headers={['Name', 'Visibility', 'Actions']}
+        items={localCategories}
+        onDragEnd={dragEndHandler}
+        renderRow={(category, { isDragging }) => (
+          <>
+            <td style={{ width: '300px' }}>{category.name}</td>
+            <td style={{ width: '300px' }}>
+              {category.isPublic ? 'Visible' : 'Hidden'}
+            </td>
 
-                      return (
-                        <tr
-                          {...provided.draggableProps}
-                          {...provided.dragHandleProps}
-                          ref={provided.innerRef}
-                          style={style}
-                        >
-                          <td style={{ width: '300px' }}>{category.name}</td>
-                          <td style={{ width: '300px' }}>
-                            {category.isPublic ? 'Visible' : 'Hidden'}
-                          </td>
-
-                          {!snapshot.isDragging && (
-                            <TableActions
-                              entity={category}
-                              deleteHandler={deleteCategoryHandler}
-                              updateHandler={updateCategoryHandler}
-                              pinHanlder={pinCategoryHandler}
-                              changeVisibilty={changeCategoryVisibiltyHandler}
-                            />
-                          )}
-                        </tr>
-                      );
-                    }}
-                  </Draggable>
-                );
-              })}
-            </Table>
-          )}
-        </Droppable>
-      </DragDropContext>
+            {!isDragging ? (
+              <TableActions
+                entity={category}
+                deleteHandler={deleteCategoryHandler}
+                updateHandler={updateCategoryHandler}
+                pinHanlder={pinCategoryHandler}
+                changeVisibilty={changeCategoryVisibiltyHandler}
+              />
+            ) : (
+              <td />
+            )}
+          </>
+        )}
+      />
     </Fragment>
   );
 };

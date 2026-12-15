@@ -4,11 +4,17 @@ interface Props {
   children: React.ReactNode;
   headers: string[];
   innerRef?: any;
+  className?: string;
 }
 
 export const Table = (props: Props): JSX.Element => {
   return (
-    <div className={classes.TableContainer} ref={props.innerRef}>
+    <div
+      className={[classes.TableContainer, props.className]
+        .filter(Boolean)
+        .join(' ')}
+      ref={props.innerRef}
+    >
       <table className={classes.Table}>
         <thead className={classes.TableHead}>
           <tr>

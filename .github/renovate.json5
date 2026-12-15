@@ -46,7 +46,7 @@
       allowedVersions: '<6.1',
     },
     {
-      // react-beautiful-dnd doesn't support React 19
+      // react-redux 8's peer dependency stops at React 18
       matchFileNames: ['client/package.json'],
       matchPackageNames: ['react', 'react-dom', '@types/react', '@types/react-dom'],
       allowedVersions: '<19',
