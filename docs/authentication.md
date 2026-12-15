@@ -33,6 +33,10 @@ Log in with `POST /api/auth` (JSON body `{"password": "...", "duration": "1d"}`)
 
 Login (`POST /api/auth`) and logout (`POST /api/auth/logout`) always need an `X-Flame-CSRF: 1` header. Other requests that change data need it when they are authenticated by the cookie or by a forward-auth header; requests with `Authorization-Flame` don't.
 
+### Weather updates
+
+The weather widget keeps its reading current over a WebSocket at `/socket`. The messages are the same public weather records as `GET /api/weather`, and the logged-out dashboard subscribes to them, so the socket does not require a session. A browser page on another site cannot open it: when `Origin` is sent, its host must match the `Host` header, or `X-Forwarded-Host` when the TCP connection comes from a `TRUST_PROXY` address. Anything other than `/socket` is not upgraded.
+
 ```sh
 curl -c cookies.txt -H 'X-Flame-CSRF: 1' -H 'Content-Type: application/json' \
   -d '{"password":"<password>","duration":"1h"}' http://localhost:5005/api/auth

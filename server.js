@@ -41,7 +41,7 @@ const logger = new Logger();
   server.on('request', api);
 
   // Register weatherSocket
-  const weatherSocket = new Socket(server);
+  const weatherSocket = new Socket(server, api);
   Sockets.registerSocket('weather', weatherSocket);
 
   server.listen(PORT, () => {
