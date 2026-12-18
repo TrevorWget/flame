@@ -22,7 +22,11 @@ RUN apk add --no-cache python3 make g++
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+# .npmrc and the tar preload have to be present before install scripts run.
+# sqlite3 falls back to a source build when no prebuilt binary matches, and
+# that build needs the preload plus node-gyp 13 on tar 8.
+COPY package.json package-lock.json .npmrc ./
+COPY scripts/sqlite3-tar-compat.js scripts/patch-sqlite3-extract.js scripts/
 RUN npm ci --omit=dev --no-audit --no-fund \
     && npm cache clean --force
 

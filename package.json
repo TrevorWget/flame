@@ -14,7 +14,8 @@
     "dev-server": "nodemon server.js -e js",
     "dev-client": "npm run dev --prefix client",
     "dev": "concurrently \"npm run dev-server\" \"npm run dev-client\"",
-    "skaffold": "concurrently \"npm run init-client\" \"npm run dev-server\""
+    "skaffold": "concurrently \"npm run init-client\" \"npm run dev-server\"",
+    "postinstall": "node scripts/patch-sqlite3-extract.js"
   },
   "author": "",
   "license": "MIT",
@@ -26,7 +27,7 @@
     "dotenv": "^10.0.0",
     "express": "^4.22.3",
     "helmet": "^8.3.0",
-    "jsdom": "^27.0.1",
+    "jsdom": "^27.4.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
     "node-schedule": "^2.1.2",
@@ -40,7 +41,9 @@
     "zod": "^4.6.7"
   },
   "overrides": {
-    "tar": "8.1.8"
+    "node-gyp": "13.2.0",
+    "tar": "8.1.8",
+    "uuid": "11.1.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
