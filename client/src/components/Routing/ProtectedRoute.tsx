@@ -1,6 +1,5 @@
 import { useSelector } from 'react-redux';
-import { Navigate } from 'react-router';
-import { Outlet } from 'react-router-dom';
+import { Navigate, Outlet } from 'react-router-dom';
 
 import { State } from '../../store/reducers';
 

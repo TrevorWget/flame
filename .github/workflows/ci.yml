@@ -2,25 +2,24 @@ name: CI
 
 on:
   push:
-    branches: ['**']
+    branches: [master]
   pull_request:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   NODE_VERSION: 24
 
-# Branches in this repo are already checked on push; pull_request runs are
-# only needed for PRs from forks.
+# The server is plain JavaScript, so this workflow lints and tests it. The
+# image build and runtime smoke test stay in docker-publish.yml.
 jobs:
   server:
     name: Server (lint, tests)
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,7 +41,6 @@ jobs:
 
   client:
     name: Client (lint, typecheck, tests, build)
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -75,7 +73,6 @@ jobs:
 
   importer:
     name: Bookmarks importer (tests)
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -93,7 +90,6 @@ jobs:
 
   audit:
     name: npm audit (production deps)
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
