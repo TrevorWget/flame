@@ -1,3 +1,6 @@
+### Unreleased
+- Flame can be installed as an app with its own icon on desktop and Android: added a web app manifest that uses the page title (Settings > Interface) and the default theme's background
+
 ### v2.5.0 (2026-10-30)
 - The home page now shows only pinned apps ([#14](https://github.com/TrevorWget/flame/pull/14)), and a long app category spreads over the whole grid ([#15](https://github.com/TrevorWget/flame/pull/15))
 - Added collapsible home page categories: click a category's name to collapse it, remembered per browser ([#16](https://github.com/TrevorWget/flame/pull/16)); the other categories reflow to fill the space ([#25](https://github.com/TrevorWget/flame/pull/25))
