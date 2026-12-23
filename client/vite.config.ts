@@ -11,6 +11,7 @@ export default defineConfig({
     proxy: {
       '/api': serverUrl,
       '/uploads': serverUrl,
+      '/manifest.webmanifest': serverUrl,
       '/socket': { target: serverUrl, ws: true },
     },
   },

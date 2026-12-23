@@ -2,6 +2,7 @@ const { join } = require('path');
 const express = require('express');
 const { errorHandler } = require('./middleware');
 const securityHeaders = require('./middleware/securityHeaders');
+const { getManifest } = require('./controllers/manifest');
 const { ICON_EXTENSION_REGEX } = require('./utils/icons');
 const { parseTrustProxy } = require('./utils/trustProxy');
 
@@ -35,6 +36,7 @@ api.use(
   }),
   (req, res) => res.sendStatus(404)
 );
+api.get('/manifest.webmanifest', getManifest);
 api.get(/^\/(?!api)/, (req, res) => {
   res.sendFile(join(__dirname, 'public/index.html'));
 });
