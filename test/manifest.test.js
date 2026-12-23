@@ -61,6 +61,12 @@ test('manifest uses the page title and default theme background', async () => {
   assert.strictEqual(manifest.start_url, '/');
 });
 
+test('manifest accepts a short hex background', async () => {
+  writeConfig({ defaultTheme: '#111111;#222222;#fff' });
+
+  assert.strictEqual((await getManifest()).background_color, '#fff');
+});
+
 test('manifest falls back to defaults for a blank title or theme name', async () => {
   writeConfig({ customTitle: '  ', defaultTheme: 'tron' });
 

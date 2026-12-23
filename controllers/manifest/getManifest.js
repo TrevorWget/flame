@@ -3,11 +3,14 @@ const loadConfig = require('../../utils/loadConfig');
 
 const DEFAULT_BACKGROUND = '#242B33';
 
+// Same formats as theme colors in validation/themes.js
+const HEX_COLOR = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
 // The default theme is saved as PAB - primary;accent;background
 const getBackground = (theme) => {
   const background = String(theme || '').split(';')[2];
 
-  return /^#[0-9a-f]{6}$/i.test(background) ? background : DEFAULT_BACKGROUND;
+  return HEX_COLOR.test(background) ? background : DEFAULT_BACKGROUND;
 };
 
 // @desc      Get web app manifest, used by browsers to install Flame as an app
